@@ -1,0 +1,29 @@
+# One RabbitMQ per Raspberry Pi. Run on each Pi with that Pi's .env
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management      # multi-arch; needs a 64-bit OS on the Pi
+    container_name: rabbitmq
+    hostname: ${NODE_NAME}               # becomes rabbit@<NODE_NAME>
+    restart: unless-stopped
+    environment:
+      RABBITMQ_NODENAME: rabbit@${NODE_NAME}
+      RABBITMQ_ERLANG_COOKIE: ${ERLANG_COOKIE}     # MUST be identical on all nodes
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASS}
+    extra_hosts:                         # the OTHER nodes must be resolvable by name
+      - "${PEER1_NAME}:${PEER1_IP}"
+      - "${PEER2_NAME}:${PEER2_IP}"
+    ports:
+      - "1883:1883"      # MQTT
+      - "5672:5672"      # AMQP
+      - "15672:15672"    # management UI
+      - "15692:15692"    # Prometheus metrics
+      - "4369:4369"      # epmd
+      - "25672:25672"    # inter-node (Erlang distribution)
+    volumes:
+      - ./enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - ./rabbitmq.conf:/etc/rabbitmq/conf.d/20-edge.conf:ro
+      - rabbit-data:/var/lib/rabbitmq
+
+volumes:
+  rabbit-data:

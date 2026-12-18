@@ -1,0 +1,29 @@
+apiVersion: rabbitmq.com/v1beta1
+kind: Binding
+metadata: { name: b-sensors, namespace: edge }
+spec:
+  source: amq.topic
+  destination: q.sensors
+  destinationType: queue
+  routingKey: "sensors.#"
+  rabbitmqClusterReference: { name: edge-rmq }
+---
+apiVersion: rabbitmq.com/v1beta1
+kind: Binding
+metadata: { name: b-events, namespace: edge }
+spec:
+  source: amq.topic
+  destination: q.events
+  destinationType: queue
+  routingKey: "events.#"
+  rabbitmqClusterReference: { name: edge-rmq }
+---
+apiVersion: rabbitmq.com/v1beta1
+kind: Binding
+metadata: { name: b-system, namespace: edge }
+spec:
+  source: amq.topic
+  destination: q.system
+  destinationType: queue
+  routingKey: "system.#"
+  rabbitmqClusterReference: { name: edge-rmq }

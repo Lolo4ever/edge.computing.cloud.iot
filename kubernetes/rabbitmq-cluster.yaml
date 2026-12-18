@@ -1,0 +1,32 @@
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: edge-rmq
+  namespace: edge
+spec:
+  replicas: 3                          # one broker per Pi, odd number for quorum
+  image: rabbitmq:3.13-management      # pin a version, check arm64 support
+  persistence:
+    storageClassName: local-path       # k3s default, data stays on the Pi
+    storage: 5Gi
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits:   { cpu: "1",  memory: 1Gi }
+  affinity:                            # force ONE broker per Pi
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: edge-rmq
+  service:
+    type: ClusterIP                    # LoadBalancer if external devices connect
+  rabbitmq:
+    additionalPlugins:
+      - rabbitmq_mqtt                  # MQTT is enabled here
+    additionalConfig: |
+      cluster_partition_handling = pause_minority
+      mqtt.allow_anonymous = false
+      mqtt.exchange = amq.topic
+      mqtt.prefetch = 10
+      mqtt.subscription_ttl = 1800000

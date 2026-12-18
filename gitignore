@@ -1,0 +1,19 @@
+# secrets and local config
+.env
+*.env
+!env/*.env.example
+!docker/env/*.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# kubernetes local
+kubeconfig*

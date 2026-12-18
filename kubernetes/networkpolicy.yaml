@@ -1,0 +1,27 @@
+# Only RabbitMQ pods may reach the clustering ports; only our own pods reach MQTT/AMQP.
+# NetworkPolicies need a CNI that enforces them (k3s does by default).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: rabbitmq-ingress, namespace: edge }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: edge-rmq }
+  policyTypes: [Ingress]
+  ingress:
+    - from:                                   # broker ↔ broker (Erlang)
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: edge-rmq }
+      ports:
+        - { port: 4369,  protocol: TCP }
+        - { port: 25672, protocol: TCP }
+    - from:                                   # clients: agents and consumers
+        - podSelector:
+            matchLabels: { app: edge-agent }
+        - podSelector:
+            matchLabels: { app: compute-consumer }
+      ports:
+        - { port: 1883, protocol: TCP }
+        - { port: 5672, protocol: TCP }
+    - ports:                                  # management API/UI and metrics
+        - { port: 15672, protocol: TCP }
+        - { port: 15692, protocol: TCP }

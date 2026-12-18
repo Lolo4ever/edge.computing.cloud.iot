@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: { name: edge-agent, namespace: edge }
+spec:
+  selector: { matchLabels: { app: edge-agent } }
+  template:
+    metadata: { labels: { app: edge-agent } }
+    spec:
+      containers:
+        - name: agent
+          image: registry.local/edge-agent:1.0      # your arm64 image
+          env:
+            - name: NODE_NAME
+              valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+            - name: BROKERS
+              value: "edge-rmq.edge.svc.cluster.local"   # ONE name; Kubernetes handles failover
+            - name: RABBIT_USER
+              valueFrom: { secretKeyRef: { name: edge-rmq-default-user, key: username } }
+            - name: RABBIT_PASS
+              valueFrom: { secretKeyRef: { name: edge-rmq-default-user, key: password } }
+          # Only needed if sensors are attached to the Pi (I2C, GPIO). Remove otherwise.
+          volumeMounts:
+            - { name: dev, mountPath: /dev }
+          securityContext: { privileged: true }
+      volumes:
+        - { name: dev, hostPath: { path: /dev } }

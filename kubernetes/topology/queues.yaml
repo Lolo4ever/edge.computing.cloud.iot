@@ -1,0 +1,30 @@
+apiVersion: rabbitmq.com/v1beta1
+kind: Queue
+metadata: { name: q-sensors, namespace: edge }
+spec:
+  name: q.sensors
+  type: quorum
+  durable: true
+  arguments:
+    x-max-length: 50000
+    x-overflow: drop-head
+    x-message-ttl: 60000
+  rabbitmqClusterReference: { name: edge-rmq }
+---
+apiVersion: rabbitmq.com/v1beta1
+kind: Queue
+metadata: { name: q-events, namespace: edge }
+spec:
+  name: q.events
+  type: quorum
+  durable: true
+  rabbitmqClusterReference: { name: edge-rmq }
+---
+apiVersion: rabbitmq.com/v1beta1
+kind: Queue
+metadata: { name: q-system, namespace: edge }
+spec:
+  name: q.system
+  type: quorum
+  durable: true
+  rabbitmqClusterReference: { name: edge-rmq }
